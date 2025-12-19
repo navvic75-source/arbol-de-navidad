@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Ti - Feliz Navidad</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at center, #0b1a3a, #000000);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .card-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- BOTÓN DE MÚSICA --- */
+        .music-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            z-index: 100; /* Por encima de todo */
+            transition: 0.3s;
+            outline: none;
+        }
+
+        .music-btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+            transform: scale(1.1);
+        }
+
+        /* --- ÁRBOL --- */
+        .tree-img {
+            width: auto;
+            height: 65vh;
+            max-height: 550px;
+            z-index: 10;
+            filter: drop-shadow(0 0 15px rgba(255, 255, 200, 0.3));
+        }
+
+        /* --- ESTRELLA --- */
+        .star-glow {
+            position: absolute;
+            top: calc(50% - 32vh); /* Ajusta si cambias la imagen */
+            width: 50px;
+            height: 50px;
+            background: radial-gradient(circle, rgba(255,255,200,1) 0%, rgba(255,215,0,0) 70%);
+            border-radius: 50%;
+            animation: twinkle 1.5s infinite alternate;
+            z-index: 11;
+        }
+
+        /* --- TEXTOS --- */
+        .message {
+            position: absolute;
+            color: #fff;
+            font-size: 2.5rem;
+            text-shadow: 0 0 10px #fff, 0 0 20px #ff00de;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            z-index: 20;
+            width: 40%;
+            text-align: center;
+            top: 50%;
+        }
+
+        .left-text { left: 5%; transform: translateY(-50%); text-align: right; }
+        .right-text { right: 5%; transform: translateY(-50%); text-align: left; }
+        .visible { opacity: 1; }
+
+        /* --- ANIMACIONES --- */
+        @keyframes twinkle {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.3); opacity: 1; box-shadow: 0 0 20px gold; }
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: white;
+            font-size: 1em;
+            opacity: 0.8;
+            user-select: none;
+            z-index: 1;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh); }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="musica.mp3" type="audio/mpeg">
+        <source src="https://actions.google.com/sounds/v1/holidays/jingle_bells.ogg" type="audio/ogg">
+    </audio>
+
+    <div class="card-container">
+        <button class="music-btn" onclick="toggleMusic()" id="music-btn">🎵</button>
+
+        <div class="star-glow"></div>
+
+        <img src="arbol.png" alt="Árbol de Navidad" class="tree-img" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Christmas_tree.png/800px-Christmas_tree.png'">
+
+        <div class="message left-text" id="text-left"></div>
+        <div class="message right-text" id="text-right"></div>
+    </div>
+
+    <script>
+        /* --- MÚSICA --- */
+        const music = document.getElementById('bg-music');
+        const btn = document.getElementById('music-btn');
+        let isPlaying = false;
+
+        function toggleMusic() {
+            if (isPlaying) {
+                music.pause();
+                btn.innerText = "🎵"; // Icono de nota musical
+            } else {
+                music.play();
+                btn.innerText = "⏸️"; // Icono de pausa
+            }
+            isPlaying = !isPlaying;
+        }
+
+        /* --- FRASES --- */
+        const phrases = [
+            { left: "Te", right: "Amo" },
+            { left: "Amor de", right: "mi Vida" },
+            { left: "Mi mejor", right: "regalo eres tú" },
+            { left: "Feliz", right: "Navidad" }
+        ];
+
+        let currentIndex = 0;
+        const leftEl = document.getElementById('text-left');
+        const rightEl = document.getElementById('text-right');
+
+        function updateText() {
+            leftEl.classList.remove('visible');
+            rightEl.classList.remove('visible');
+            setTimeout(() => {
+                leftEl.innerText = phrases[currentIndex].left;
+                rightEl.innerText = phrases[currentIndex].right;
+                leftEl.classList.add('visible');
+                rightEl.classList.add('visible');
+                currentIndex = (currentIndex + 1) % phrases.length;
+            }, 1000);
+        }
+        updateText();
+        setInterval(updateText, 4000);
+
+        /* --- NIEVE --- */
+        function createSnowflake() {
+            const snowflake = document.createElement('div');
+            snowflake.classList.add('snowflake');
+            snowflake.textContent = '❄';
+            snowflake.style.left = Math.random() * 100 + 'vw';
+            snowflake.style.fontSize = (Math.random() * 10 + 10) + 'px';
+            const duration = Math.random() * 5 + 3;
+            snowflake.style.animationDuration = duration + 's';
+            snowflake.style.opacity = Math.random();
+            document.body.appendChild(snowflake);
+            setTimeout(() => snowflake.remove(), duration * 1000);
+        }
+        setInterval(createSnowflake, 100);
+    </script>
+</body>
+</html>
